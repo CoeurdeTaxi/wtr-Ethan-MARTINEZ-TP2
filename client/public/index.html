@@ -37,6 +37,15 @@
         <section id="poll-section" hidden aria-labelledby="poll-heading">
           <h2 id="poll-heading">Sondage de la salle</h2>
           <div id="participant-poll" aria-live="polite"></div>
+          <form id="vote-form" hidden>
+            <fieldset id="vote-fields" disabled>
+              <legend>Votre vote</legend>
+              <label for="vote-choice">Choix</label>
+              <select id="vote-choice" required></select>
+              <button type="submit">Voter</button>
+            </fieldset>
+          </form>
+          <p id="vote-status" role="status" aria-live="polite"></p>
         </section>
       </section>
     </main>

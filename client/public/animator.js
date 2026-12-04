@@ -133,6 +133,13 @@ if (typeof io !== "function") {
 
   socket.on("poll:opened", updatePoll);
   socket.on("poll:closed", updatePoll);
+  socket.on("poll:results", (results) => {
+    const room = rooms.get(results.room);
+    if (room?.poll?.poll.id === results.pollId) {
+      room.poll.results = results;
+      refreshPoll();
+    }
+  });
 
   loginForm.addEventListener("submit", (event) => {
     event.preventDefault();

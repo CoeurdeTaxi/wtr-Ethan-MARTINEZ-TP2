@@ -49,7 +49,7 @@ export type ConnectionAuth =
   | { role: "participant"; pseudo: string }
   | { role: "animator"; token: string };
 
-// Salles et sondages implementes ; vote prevu en T07.
+// Commandes des salles, sondages et votes.
 export interface ClientToServerEvents {
   // Participant -> serveur : liste des salles, reponse a ce participant seul.
   "rooms:list": (ack: Ack<RoomSummary[]>) => void;
