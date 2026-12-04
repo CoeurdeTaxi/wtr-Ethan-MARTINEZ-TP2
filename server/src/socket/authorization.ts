@@ -5,9 +5,8 @@ export const ANIMATOR_CHANNEL = "role:animator";
 
 export function registerAuthorization(socket: AppSocket): void {
   socket.use(([event, ...args], next) => {
-    // Les gestionnaires seront ajoutes en T06. Le controle est deja applique
-    // aux paquets entrants, meme s'ils sont fabriques hors de l'interface.
-    const animatorCommand = event === "poll:open" || event === "poll:close";
+    // Controler aussi les paquets fabriques hors de l'interface.
+    const animatorCommand = event === "poll:open" || event === "poll:close" || event === "polls:list";
     if (animatorCommand && socket.data.identity?.role !== "animator") {
       const ack: unknown = args.at(-1);
       if (typeof ack === "function") {

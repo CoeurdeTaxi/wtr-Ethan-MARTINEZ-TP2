@@ -6,6 +6,7 @@
     <title>Sondages - Animateur</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/socket.io/socket.io.js" defer></script>
+    <script src="/poll-view.js" defer></script>
     <script src="/animator.js" defer></script>
   </head>
   <body>
@@ -22,7 +23,27 @@
       <p id="connection-status" role="status" aria-live="polite">Saisissez le token pour accéder à l'espace animateur.</p>
       <section id="animator-dashboard" hidden aria-labelledby="dashboard-heading">
         <h2 id="dashboard-heading">Gestion des sondages</h2>
-        <p>La création et la clôture des sondages seront disponibles dans la prochaine étape.</p>
+        <form id="poll-form">
+          <label for="poll-room">Salle du sondage</label>
+          <select id="poll-room" required disabled></select>
+          <fieldset id="poll-fields" disabled>
+            <legend>Nouveau sondage</legend>
+            <label for="poll-question">Question</label>
+            <input id="poll-question" name="question" type="text" required>
+            <label for="choice-1">Choix 1</label>
+            <input id="choice-1" name="choice-1" type="text" required>
+            <label for="choice-2">Choix 2</label>
+            <input id="choice-2" name="choice-2" type="text" required>
+            <label for="choice-3">Choix 3 (facultatif)</label>
+            <input id="choice-3" name="choice-3" type="text">
+            <label for="choice-4">Choix 4 (facultatif)</label>
+            <input id="choice-4" name="choice-4" type="text">
+            <button type="submit">Ouvrir le sondage</button>
+          </fieldset>
+        </form>
+        <button id="close-poll-button" type="button" disabled>Clôturer le sondage</button>
+        <p id="poll-command-status" role="status" aria-live="polite"></p>
+        <div id="animator-poll" aria-live="polite"></div>
       </section>
     </main>
   </body>

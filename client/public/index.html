@@ -6,6 +6,7 @@
     <title>Sondages - Participant</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/socket.io/socket.io.js" defer></script>
+    <script src="/poll-view.js" defer></script>
     <script src="/app.js" defer></script>
   </head>
   <body>
@@ -32,7 +33,10 @@
         <section id="presence-section" hidden aria-labelledby="presence-heading">
           <h2 id="presence-heading">Participants présents</h2>
           <ul id="participants-list" aria-live="polite"></ul>
-          <p>Les sondages seront disponibles dans une prochaine étape.</p>
+        </section>
+        <section id="poll-section" hidden aria-labelledby="poll-heading">
+          <h2 id="poll-heading">Sondage de la salle</h2>
+          <div id="participant-poll" aria-live="polite"></div>
         </section>
       </section>
     </main>

@@ -10,6 +10,7 @@ export type {
   RequestError,
   Result,
   RoomSnapshot,
+  RoomPollSnapshot,
   RoomSummary,
   ServerToClientEvents,
 } from "../../server/src/types/socket-events.js";

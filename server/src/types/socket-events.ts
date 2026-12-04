@@ -36,12 +36,12 @@ export type PollResults = {
 };
 
 export type PollSnapshot = { poll: Poll; results: PollResults };
-export type RoomSnapshot = {
+export type RoomPollSnapshot = {
   room: RoomSummary;
-  participants: Participant[];
   // Inclut le dernier sondage clos pour conserver ses resultats.
   poll: PollSnapshot | null;
 };
+export type RoomSnapshot = RoomPollSnapshot & { participants: Participant[] };
 
 // Donnees attendues au handshake ; les valeurs recues du reseau devront
 // etre validees a l'execution, les types ne remplacent pas cette validation.
@@ -49,12 +49,14 @@ export type ConnectionAuth =
   | { role: "participant"; pseudo: string }
   | { role: "animator"; token: string };
 
-// Salles implementees en T04 ; commandes de sondage/vote prevues en T06/T07.
+// Salles et sondages implementes ; vote prevu en T07.
 export interface ClientToServerEvents {
   // Participant -> serveur : liste des salles, reponse a ce participant seul.
   "rooms:list": (ack: Ack<RoomSummary[]>) => void;
   // Participant -> serveur : changement de salle et etat initial en reponse.
   "room:join": (data: { room: string }, ack: Ack<RoomSnapshot>) => void;
+  // Animateur -> serveur : etat des sondages de toutes les salles, par ack prive.
+  "polls:list": (ack: Ack<RoomPollSnapshot[]>) => void;
   // Animateur -> serveur : ouverture ; confirmation privee par ack.
   "poll:open": (
     data: { room: string; question: string; choices: string[] },

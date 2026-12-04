@@ -1,4 +1,4 @@
-/* global io */
+/* global io, renderPoll */
 const statusElement = document.querySelector("#connection-status");
 const loginForm = document.querySelector("#login-form");
 const pseudoInput = document.querySelector("#pseudo");
@@ -11,6 +11,8 @@ const joinRoomButton = document.querySelector("#join-room-button");
 const roomStatus = document.querySelector("#room-status");
 const presenceSection = document.querySelector("#presence-section");
 const participantsList = document.querySelector("#participants-list");
+const pollSection = document.querySelector("#poll-section");
+const participantPoll = document.querySelector("#participant-poll");
 
 function showStatus(message, state) {
   statusElement.textContent = message;
@@ -34,6 +36,8 @@ if (loginForm && typeof io !== "function") {
     presenceSection.hidden = true;
     roomSelect.replaceChildren();
     participantsList.replaceChildren();
+    pollSection.hidden = true;
+    participantPoll.replaceChildren();
     roomSelect.disabled = true;
     joinRoomButton.disabled = true;
     roomStatus.textContent = "Vous n'avez pas encore rejoint de salle.";
@@ -95,12 +99,20 @@ if (loginForm && typeof io !== "function") {
       roomStatus.textContent = `Salle actuelle : ${result.data.room.name}.`;
       presenceSection.hidden = false;
       renderParticipants(result.data.participants);
+      pollSection.hidden = false;
+      renderPoll(participantPoll, result.data.poll);
     });
   });
 
   socket.on("room:presence", ({ room, participants }) => {
     if (room === currentRoom) renderParticipants(participants);
   });
+
+  for (const event of ["poll:opened", "poll:closed"]) {
+    socket.on(event, (snapshot) => {
+      if (snapshot.poll.room === currentRoom) renderPoll(participantPoll, snapshot);
+    });
+  }
 
   function setLoginPending(pending) {
     pseudoInput.disabled = pending;

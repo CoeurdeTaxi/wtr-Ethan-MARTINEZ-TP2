@@ -5,6 +5,7 @@ import { state } from "./state/index.js";
 import { registerAuthentication } from "./socket/authentication.js";
 import { ANIMATOR_CHANNEL, registerAuthorization } from "./socket/authorization.js";
 import { registerRoomHandlers } from "./socket/rooms.js";
+import { registerPollHandlers } from "./socket/polls.js";
 import type {
   ClientToServerEvents,
   InterServerEvents,
@@ -41,6 +42,7 @@ io.on("connection", (socket) => {
     void socket.join(ANIMATOR_CHANNEL);
   }
   registerRoomHandlers(io, socket, state);
+  registerPollHandlers(io, socket, state);
   console.log(`Connexion WebSocket : ${socket.id}`);
   socket.on("disconnect", () => {
     console.log(`Deconnexion WebSocket : ${socket.id}`);

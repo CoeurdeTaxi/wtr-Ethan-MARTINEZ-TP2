@@ -1,4 +1,5 @@
 import type { AppState } from "../state/index.js";
+import { getRoomPollSnapshot } from "../state/polls.js";
 import type { Participant } from "../types/domain.js";
 import type { Ack, RoomSnapshot } from "../types/socket-events.js";
 import type { AppServer, AppSocket } from "./types.js";
@@ -32,10 +33,8 @@ export function registerRoomHandlers(io: AppServer, socket: AppSocket, state: Ap
   const snapshot = (room: string): RoomSnapshot => {
     const configuredRoom = state.rooms.get(room)!;
     return {
-      room: { id: configuredRoom.id, name: configuredRoom.name },
+      ...getRoomPollSnapshot(state, configuredRoom),
       participants: participantsInRoom(state, room),
-      // L'envoi du sondage a l'arrivee sera ajoute en T06.
-      poll: null,
     };
   };
 
