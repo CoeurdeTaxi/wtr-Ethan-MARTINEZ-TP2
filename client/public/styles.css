@@ -12,5 +12,13 @@ h1 { line-height: 1.2; font-size: clamp(1.8rem, 5vw, 2.5rem); margin: .5rem 0 1.
 #connection-status { padding: 1rem; border-radius: .5rem; background: #edf2ff; }
 [data-state="connected"] { color: #155734; background: #e8f7ee !important; }
 [data-state="error"] { color: #8c2525; background: #fff0ef !important; }
-a:focus-visible { outline: 3px solid #254cb5; outline-offset: 4px; }
+form { display: grid; gap: .75rem; margin: 1.5rem 0; }
+label { font-weight: 650; }
+input, button { font: inherit; border-radius: .5rem; padding: .75rem 1rem; }
+input { width: 100%; border: 1px solid #68799a; }
+button { cursor: pointer; border: 1px solid #254cb5; background: #254cb5; color: #fff; }
+button:disabled { cursor: wait; opacity: .65; }
+input:disabled { background: #edf2ff; }
+#pseudo-help { margin: 0; color: #46577b; font-size: .875rem; }
+a:focus-visible, input:focus-visible, button:focus-visible { outline: 3px solid #254cb5; outline-offset: 4px; }
 @media (max-width: 50rem) { main { margin: 2rem 1rem; padding: 1.5rem; } }

@@ -2,6 +2,7 @@ import express from "express";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { state } from "./state/index.js";
+import { registerParticipantAuth } from "./socket/participant-auth.js";
 import type {
   ClientToServerEvents,
   InterServerEvents,
@@ -30,8 +31,9 @@ const io = new Server<
   transports: ["websocket"],
 });
 
+registerParticipantAuth(io, state);
+
 io.on("connection", (socket) => {
-  socket.data.identity = null;
   console.log(`Connexion WebSocket : ${socket.id}`);
   socket.on("disconnect", () => {
     console.log(`Deconnexion WebSocket : ${socket.id}`);

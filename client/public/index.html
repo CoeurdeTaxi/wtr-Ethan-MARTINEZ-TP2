@@ -13,8 +13,15 @@
     <main>
       <p class="eyebrow">Salon de conférences</p>
       <h1>Espace participant</h1>
+      <form id="login-form">
+        <label for="pseudo">Votre pseudo</label>
+        <input id="pseudo" name="pseudo" type="text" autocomplete="nickname" required aria-describedby="pseudo-help">
+        <p id="pseudo-help">Le pseudo doit être unique parmi les participants connectés. Les majuscules et minuscules sont distinguées.</p>
+        <button id="login-button" type="submit">Se connecter</button>
+      </form>
+      <button id="disconnect-button" type="button" hidden>Se déconnecter</button>
       <p>Les salles et les sondages seront disponibles dans les prochaines étapes.</p>
-      <p id="connection-status" role="status" aria-live="polite">Connexion au serveur…</p>
+      <p id="connection-status" role="status" aria-live="polite">Saisissez un pseudo pour vous connecter.</p>
     </main>
   </body>
 </html>
