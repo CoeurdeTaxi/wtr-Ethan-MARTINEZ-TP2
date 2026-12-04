@@ -1,0 +1,50 @@
+import express from "express";
+import { createServer } from "node:http";
+import { Server } from "socket.io";
+import { state } from "./state/index.js";
+import type {
+  ClientToServerEvents,
+  InterServerEvents,
+  ServerToClientEvents,
+  SocketData,
+} from "./types/socket-events.js";
+
+const port = Number(process.env.PORT ?? 3001);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error("PORT doit etre un entier entre 1 et 65535.");
+}
+
+const app = express();
+app.disable("x-powered-by");
+app.get("/health", (_request, response) => {
+  response.json({ status: "ok" });
+});
+
+const httpServer = createServer(app);
+const io = new Server<
+  ClientToServerEvents,
+  ServerToClientEvents,
+  InterServerEvents,
+  SocketData
+>(httpServer, {
+  transports: ["websocket"],
+});
+
+io.on("connection", (socket) => {
+  socket.data.identity = null;
+  console.log(`Connexion WebSocket : ${socket.id}`);
+  socket.on("disconnect", () => {
+    console.log(`Deconnexion WebSocket : ${socket.id}`);
+  });
+});
+
+httpServer.listen(port, "0.0.0.0", () => {
+  console.log(`Serveur disponible sur le port ${port}`);
+  console.log(`Salles configurees : ${[...state.rooms.keys()].join(", ")}`);
+});
+
+for (const signal of ["SIGTERM", "SIGINT"] as const) {
+  process.once(signal, () => {
+    io.close(() => process.exit(0));
+  });
+}
