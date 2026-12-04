@@ -17,7 +17,7 @@ function showStatus(message, state) {
   statusElement.dataset.state = state;
 }
 
-// La page animateur n'ouvre aucune connexion avant son authentification (T05).
+// Connexion reservee a la page participant ; l'animateur a son propre script.
 if (loginForm && typeof io !== "function") {
   showStatus("Le serveur est indisponible. Rechargez la page pour réessayer.", "error");
   loginButton.disabled = true;

@@ -2,7 +2,8 @@ import express from "express";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { state } from "./state/index.js";
-import { registerParticipantAuth } from "./socket/participant-auth.js";
+import { registerAuthentication } from "./socket/authentication.js";
+import { ANIMATOR_CHANNEL, registerAuthorization } from "./socket/authorization.js";
 import { registerRoomHandlers } from "./socket/rooms.js";
 import type {
   ClientToServerEvents,
@@ -32,9 +33,13 @@ const io = new Server<
   transports: ["websocket"],
 });
 
-registerParticipantAuth(io, state);
+registerAuthentication(io, state);
 
 io.on("connection", (socket) => {
+  registerAuthorization(socket);
+  if (socket.data.identity?.role === "animator") {
+    void socket.join(ANIMATOR_CHANNEL);
+  }
   registerRoomHandlers(io, socket, state);
   console.log(`Connexion WebSocket : ${socket.id}`);
   socket.on("disconnect", () => {

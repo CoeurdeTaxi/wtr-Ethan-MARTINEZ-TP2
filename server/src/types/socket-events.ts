@@ -86,7 +86,7 @@ export type SocketIdentity =
   | { role: "animator" };
 
 export interface SocketData {
-  // Null tant que l'authentification n'a pas ete implementee/validee.
+  // Null avant validation de l'authentification.
   identity: SocketIdentity | null;
 }
 

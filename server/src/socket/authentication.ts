@@ -8,7 +8,9 @@ function connectionError(code: RequestError["code"], message: string) {
   return Object.assign(new Error(message), { data });
 }
 
-export function registerParticipantAuth(io: AppServer, state: AppState): void {
+export function registerAuthentication(io: AppServer, state: AppState): void {
+  const animatorToken = process.env.ANIMATOR_TOKEN;
+
   io.use((socket, next) => {
     // Le handshake est une entree reseau : ne pas faire confiance a son type.
     const auth: unknown = socket.handshake.auth;
@@ -19,8 +21,24 @@ export function registerParticipantAuth(io: AppServer, state: AppState): void {
       return;
     }
 
+    if (auth.role === "animator") {
+      if (!animatorToken || animatorToken.trim().length === 0) {
+        next(connectionError("UNAUTHORIZED", "L'accès animateur n'est pas configuré sur le serveur."));
+        return;
+      }
+
+      if (!("token" in auth) || typeof auth.token !== "string" || auth.token !== animatorToken) {
+        next(connectionError("UNAUTHORIZED", "Token animateur absent ou incorrect."));
+        return;
+      }
+
+      socket.data.identity = { role: "animator" };
+      next();
+      return;
+    }
+
     if (auth.role !== "participant") {
-      next(connectionError("UNAUTHORIZED", "L'accès animateur n'est pas encore disponible."));
+      next(connectionError("UNAUTHORIZED", "Ce rôle n'est pas autorisé."));
       return;
     }
 

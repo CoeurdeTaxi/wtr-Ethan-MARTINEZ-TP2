@@ -6,15 +6,24 @@
     <title>Sondages - Animateur</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/socket.io/socket.io.js" defer></script>
-    <script src="/app.js" defer></script>
+    <script src="/animator.js" defer></script>
   </head>
   <body>
     <header><a href="/">Sondages en direct</a><nav aria-label="Espaces"><a href="/">Participant</a><a href="/animateur.html" aria-current="page">Animateur</a></nav></header>
     <main>
       <p class="eyebrow">Salon de conférences</p>
       <h1>Espace animateur</h1>
-      <p>L'authentification et la gestion des sondages seront disponibles dans les prochaines étapes.</p>
-      <p id="connection-status" role="status" aria-live="polite">L'accès animateur sera disponible prochainement.</p>
+      <form id="animator-login-form">
+        <label for="animator-token">Token animateur</label>
+        <input id="animator-token" name="token" type="password" autocomplete="current-password" required>
+        <button id="animator-login-button" type="submit">Se connecter</button>
+      </form>
+      <button id="animator-disconnect-button" type="button" hidden>Se déconnecter</button>
+      <p id="connection-status" role="status" aria-live="polite">Saisissez le token pour accéder à l'espace animateur.</p>
+      <section id="animator-dashboard" hidden aria-labelledby="dashboard-heading">
+        <h2 id="dashboard-heading">Gestion des sondages</h2>
+        <p>La création et la clôture des sondages seront disponibles dans la prochaine étape.</p>
+      </section>
     </main>
   </body>
 </html>
