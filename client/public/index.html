@@ -20,8 +20,21 @@
         <button id="login-button" type="submit">Se connecter</button>
       </form>
       <button id="disconnect-button" type="button" hidden>Se déconnecter</button>
-      <p>Les salles et les sondages seront disponibles dans les prochaines étapes.</p>
       <p id="connection-status" role="status" aria-live="polite">Saisissez un pseudo pour vous connecter.</p>
+      <section id="room-section" hidden aria-labelledby="rooms-heading">
+        <h2 id="rooms-heading">Choisir une salle</h2>
+        <form id="room-form">
+          <label for="room-select">Salle</label>
+          <select id="room-select" name="room" required disabled></select>
+          <button id="join-room-button" type="submit" disabled>Rejoindre la salle</button>
+        </form>
+        <p id="room-status" role="status" aria-live="polite">Vous n'avez pas encore rejoint de salle.</p>
+        <section id="presence-section" hidden aria-labelledby="presence-heading">
+          <h2 id="presence-heading">Participants présents</h2>
+          <ul id="participants-list" aria-live="polite"></ul>
+          <p>Les sondages seront disponibles dans une prochaine étape.</p>
+        </section>
+      </section>
     </main>
   </body>
 </html>

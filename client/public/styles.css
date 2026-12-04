@@ -14,11 +14,15 @@ h1 { line-height: 1.2; font-size: clamp(1.8rem, 5vw, 2.5rem); margin: .5rem 0 1.
 [data-state="error"] { color: #8c2525; background: #fff0ef !important; }
 form { display: grid; gap: .75rem; margin: 1.5rem 0; }
 label { font-weight: 650; }
-input, button { font: inherit; border-radius: .5rem; padding: .75rem 1rem; }
+input, button, select { font: inherit; border-radius: .5rem; padding: .75rem 1rem; }
 input { width: 100%; border: 1px solid #68799a; }
+select { width: 100%; color: #17213a; border: 1px solid #68799a; background-color: #fff; appearance: none; padding-right: 2.5rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2317213a' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; }
+section h2 { font-size: 1.25rem; }
+#room-section { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #d6dfef; }
+#participants-list { padding-left: 1.5rem; overflow-wrap: anywhere; }
 button { cursor: pointer; border: 1px solid #254cb5; background: #254cb5; color: #fff; }
 button:disabled { cursor: wait; opacity: .65; }
 input:disabled { background: #edf2ff; }
 #pseudo-help { margin: 0; color: #46577b; font-size: .875rem; }
-a:focus-visible, input:focus-visible, button:focus-visible { outline: 3px solid #254cb5; outline-offset: 4px; }
+a:focus-visible, input:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid #254cb5; outline-offset: 4px; }
 @media (max-width: 50rem) { main { margin: 2rem 1rem; padding: 1.5rem; } }

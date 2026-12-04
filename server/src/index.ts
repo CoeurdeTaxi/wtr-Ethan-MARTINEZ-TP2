@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { state } from "./state/index.js";
 import { registerParticipantAuth } from "./socket/participant-auth.js";
+import { registerRoomHandlers } from "./socket/rooms.js";
 import type {
   ClientToServerEvents,
   InterServerEvents,
@@ -34,6 +35,7 @@ const io = new Server<
 registerParticipantAuth(io, state);
 
 io.on("connection", (socket) => {
+  registerRoomHandlers(io, socket, state);
   console.log(`Connexion WebSocket : ${socket.id}`);
   socket.on("disconnect", () => {
     console.log(`Deconnexion WebSocket : ${socket.id}`);

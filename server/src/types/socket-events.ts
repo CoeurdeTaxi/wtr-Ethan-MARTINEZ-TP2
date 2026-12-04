@@ -49,7 +49,7 @@ export type ConnectionAuth =
   | { role: "participant"; pseudo: string }
   | { role: "animator"; token: string };
 
-// Contrat des commandes prevues en T04 a T07 (pas encore implementees).
+// Salles implementees en T04 ; commandes de sondage/vote prevues en T06/T07.
 export interface ClientToServerEvents {
   // Participant -> serveur : liste des salles, reponse a ce participant seul.
   "rooms:list": (ack: Ack<RoomSummary[]>) => void;

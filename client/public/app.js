@@ -4,6 +4,13 @@ const loginForm = document.querySelector("#login-form");
 const pseudoInput = document.querySelector("#pseudo");
 const loginButton = document.querySelector("#login-button");
 const disconnectButton = document.querySelector("#disconnect-button");
+const roomSection = document.querySelector("#room-section");
+const roomForm = document.querySelector("#room-form");
+const roomSelect = document.querySelector("#room-select");
+const joinRoomButton = document.querySelector("#join-room-button");
+const roomStatus = document.querySelector("#room-status");
+const presenceSection = document.querySelector("#presence-section");
+const participantsList = document.querySelector("#participants-list");
 
 function showStatus(message, state) {
   statusElement.textContent = message;
@@ -16,6 +23,84 @@ if (loginForm && typeof io !== "function") {
   loginButton.disabled = true;
 } else if (loginForm) {
   const socket = io({ transports: ["websocket"], autoConnect: false });
+  let currentRoom = null;
+  // Ignorer les reponses tardives d'une connexion precedente.
+  let connectionVersion = 0;
+
+  function resetRooms() {
+    connectionVersion++;
+    currentRoom = null;
+    roomSection.hidden = true;
+    presenceSection.hidden = true;
+    roomSelect.replaceChildren();
+    participantsList.replaceChildren();
+    roomSelect.disabled = true;
+    joinRoomButton.disabled = true;
+    roomStatus.textContent = "Vous n'avez pas encore rejoint de salle.";
+  }
+
+  function renderParticipants(participants) {
+    participantsList.replaceChildren(...participants.map(({ pseudo }) => {
+      const item = document.createElement("li");
+      item.textContent = pseudo;
+      return item;
+    }));
+  }
+
+  function loadRooms() {
+    const version = connectionVersion;
+    roomSection.hidden = false;
+    socket.timeout(5000).emit("rooms:list", (error, result) => {
+      if (version !== connectionVersion || !socket.connected) return;
+      if (error || !result?.ok) {
+        roomStatus.textContent = result?.error?.message ?? "Impossible de charger les salles. Reconnectez-vous pour réessayer.";
+        return;
+      }
+      roomSelect.replaceChildren(...result.data.map(({ id, name }) => {
+        const option = document.createElement("option");
+        option.value = id;
+        option.textContent = name;
+        return option;
+      }));
+      roomSelect.disabled = false;
+      joinRoomButton.disabled = false;
+    });
+  }
+
+  roomForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!socket.connected || roomSelect.disabled) return;
+    const version = connectionVersion;
+    roomSelect.disabled = true;
+    joinRoomButton.disabled = true;
+    socket.timeout(5000).emit("room:join", { room: roomSelect.value }, (error, result) => {
+      if (version !== connectionVersion || !socket.connected) return;
+      if (error) {
+        // Le serveur a pu changer la salle sans que l'ack soit arrive :
+        // repartir d'une connexion neuve pour eviter une interface perimee.
+        socket.disconnect();
+        resetRooms();
+        setLoginPending(false);
+        showStatus("Le changement de salle n'a pas été confirmé. Reconnectez-vous.", "error");
+        return;
+      }
+      roomSelect.disabled = false;
+      joinRoomButton.disabled = false;
+      if (!result?.ok) {
+        roomStatus.textContent = result?.error?.message ?? "Impossible de rejoindre la salle.";
+        return;
+      }
+      currentRoom = result.data.room.id;
+      roomSelect.value = currentRoom;
+      roomStatus.textContent = `Salle actuelle : ${result.data.room.name}.`;
+      presenceSection.hidden = false;
+      renderParticipants(result.data.participants);
+    });
+  });
+
+  socket.on("room:presence", ({ room, participants }) => {
+    if (room === currentRoom) renderParticipants(participants);
+  });
 
   function setLoginPending(pending) {
     pseudoInput.disabled = pending;
@@ -40,11 +125,14 @@ if (loginForm && typeof io !== "function") {
   });
 
   socket.on("connect", () => {
+    resetRooms();
     setLoginPending(true);
     showStatus(`Connecté avec le pseudo ${socket.auth.pseudo}.`, "connected");
+    loadRooms();
   });
 
   socket.on("disconnect", (reason) => {
+    resetRooms();
     if (socket.active) {
       showStatus("Connexion interrompue. Reconnexion en cours…", "error");
     } else {
@@ -67,6 +155,7 @@ if (loginForm && typeof io !== "function") {
   disconnectButton.addEventListener("click", () => {
     // Annule aussi une connexion ou reconnexion en cours.
     socket.disconnect();
+    resetRooms();
     setLoginPending(false);
     showStatus("Vous êtes déconnecté.", "idle");
     pseudoInput.focus();
